@@ -34,7 +34,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.btnToRegister.setOnClickListener {
-            //startActivity(Intent(this, RegisterActivity::class.java))
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
     }
 

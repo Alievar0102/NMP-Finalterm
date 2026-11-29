@@ -8,5 +8,5 @@ data class User(
     var skin: Int,
     var job: String,
     val rank: String? = null,
-    val xp_penalty: Int = 0
+    val penalty: Int = 0
 )
