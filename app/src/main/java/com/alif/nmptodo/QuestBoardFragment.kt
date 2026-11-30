@@ -1,59 +1,169 @@
 package com.alif.nmptodo
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.alif.nmptodo.databinding.FragmentQuestBoardBinding
+import com.android.volley.Request
+import com.android.volley.Response
+import com.android.volley.toolbox.StringRequest
+import com.android.volley.toolbox.Volley
+import com.google.android.material.snackbar.Snackbar
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import org.json.JSONObject
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [QuestBoardFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class QuestBoardFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    private var _binding: FragmentQuestBoardBinding? = null
+    private val binding get() = _binding!!
+
+    private var quests: ArrayList<Quest> = ArrayList()
+    private var iduser: Int = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_quest_board, container, false)
+    ): View {
+        _binding = FragmentQuestBoardBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment QuestBoardFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            QuestBoardFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        iduser = (requireActivity() as MainActivity).iduser
+        updateList()
+
+        binding.fabAddQuest.setOnClickListener {
+            val intent = Intent(requireContext(), AddQuestActivity::class.java)
+            startActivity(intent)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) {
+            loadQuests()
+        }
+    }
+
+    private fun loadQuests() {
+        binding.progressQuests.visibility = View.VISIBLE
+        binding.txtEmpty.visibility = View.GONE
+
+        val q = Volley.newRequestQueue(requireContext())
+        val url = Api.BASE_URL + "getQuests.php"
+
+        val stringRequest = object : StringRequest(
+            Request.Method.POST, url,
+            Response.Listener<String> {
+                Log.d("apiresult", it)
+                binding.progressQuests.visibility = View.GONE
+
+                try {
+                    val obj = JSONObject(it)
+                    if (obj.getString("result") == "SUCCESS") {
+                        val data = obj.getJSONArray("data")
+                        val sType = object : TypeToken<List<Quest>>() { }.type
+                        quests = Gson().fromJson(data.toString(), sType) as ArrayList<Quest>
+
+                        updateList()
+                        binding.txtEmpty.visibility = if (quests.isEmpty()) View.VISIBLE else View.GONE
+                    } else {
+                        quests.clear()
+                        updateList()
+                        binding.txtEmpty.visibility = View.GONE
+                        Snackbar.make(
+                            binding.root,
+                            obj.optString("message", "Gagal mengambil Quest"),
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    Log.e("QuestBoard", "Gagal membaca data Quest", e)
+                    Snackbar.make(binding.root, "Format data dari server tidak valid", Snackbar.LENGTH_LONG).show()
                 }
+            },
+            Response.ErrorListener {
+                binding.progressQuests.visibility = View.GONE
+                Log.e("apiresult", it.message.toString())
+                Snackbar.make(binding.root, "Tidak bisa terhubung ke server", Snackbar.LENGTH_LONG).show()
             }
+        ) {
+            override fun getParams(): MutableMap<String, String> {
+                val params = HashMap<String, String>()
+                params["iduser"] = iduser.toString()
+                return params
+            }
+        }
+        q.add(stringRequest)
+    }
+
+    private fun updateList() {
+        val lm = LinearLayoutManager(activity)
+        with(binding.rvQuests) {
+            layoutManager = lm
+            setHasFixedSize(true)
+            adapter = QuestAdapter(quests) { quest ->
+                completeQuest(quest)
+            }
+        }
+    }
+
+    private fun completeQuest(quest: Quest) {
+        val q = Volley.newRequestQueue(requireContext())
+        val url = Api.BASE_URL + "completeQuest.php"
+
+        val stringRequest = object : StringRequest(
+            Request.Method.POST, url,
+            Response.Listener<String> {
+                Log.d("completeQuest", it)
+                try {
+                    val obj = JSONObject(it)
+                    if (obj.getString("result") == "SUCCESS") {
+                        val xp = obj.getInt("xp_gained")
+                        val gold = obj.getInt("gold_gained")
+                        Snackbar.make(
+                            binding.root,
+                            "+$xp XP, +$gold Gold",
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                        loadQuests()
+                    } else {
+                        Snackbar.make(
+                            binding.root,
+                            obj.optString("message", "Quest gagal diselesaikan"),
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    Log.e("QuestBoard", "Gagal membaca respons Complete", e)
+                    Snackbar.make(binding.root, "Respons server tidak valid", Snackbar.LENGTH_LONG).show()
+                }
+            },
+            Response.ErrorListener {
+                Log.e("completeQuest", it.message.toString())
+                Snackbar.make(binding.root, "Tidak bisa terhubung ke server", Snackbar.LENGTH_LONG).show()
+            }
+        ) {
+            override fun getParams(): MutableMap<String, String> {
+                val params = HashMap<String, String>()
+                params["idquest"] = quest.id.toString()
+                params["iduser"] = iduser.toString()
+                return params
+            }
+        }
+        q.add(stringRequest)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
