@@ -36,7 +36,7 @@ class AddQuestActivity : AppCompatActivity() {
 
         // Sembunyikan Pengulangan
         binding.txtRepeat.visibility = View.GONE
-        binding.seekRepeat.visibility - View.GONE
+        binding.seekRepeat.visibility = View.GONE
 
         // Btn pilih tgl
         binding.btnDeadline.setOnClickListener {
