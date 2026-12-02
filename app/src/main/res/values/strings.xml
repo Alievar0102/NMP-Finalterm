@@ -5,20 +5,7 @@
     <string name="profile_skin1_desc">Penampilan Ksatria</string>
     <string name="profile_skin2_desc">Penampilan Penyihir</string>
 
-    <string name="profile_job">Kelas: %1$s</string>
-    <string name="profile_xp">%1$d XP</string>
-    <string name="profile_gold">%1$d Gold</string>
-
-    <string name="profile_progress_label">Perjalanan menuju Rank %1$s</string>
-    <string name="profile_progress_detail">%1$d / %2$d XP · %3$d XP lagi</string>
-    <string name="profile_progress_label_max">Puncak Guild telah kamu capai</string>
-    <string name="profile_progress_detail_max">%1$d XP · Namamu abadi di aula Guild</string>
-
-    <string name="profile_penalty">Staff guild menurunkan XP-mu sebanyak %1$d karena tidak aktif</string>
-
     <string name="profile_skin_title">Pilih Penampilan Pahlawan</string>
     <string name="profile_logout">Tinggalkan Guild (Logout)</string>
-
-    <!-- dipakai layout template fragment_quest_board -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

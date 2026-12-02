@@ -6,22 +6,22 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.fragment.app.Fragment
+import com.alif.nmptodo.databinding.FragmentProfileBinding
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import com.squareup.picasso.Picasso
-import com.alif.nmptodo.databinding.FragmentProfileBinding
 import org.json.JSONObject
 
 class ProfileFragment : Fragment() {
     private lateinit var binding: FragmentProfileBinding
 
-    // Batas XP minimal tiap rank. Urutan index sama dengan rankLetters.
-    private val rankLetters = listOf("F", "E", "D", "C", "B", "A", "S")
-    private val rankMinXp = listOf(0, 100, 300, 600, 1000, 1500, 2100)
-    private val rankTitles = listOf(
+    private val rankLetters = arrayOf("F", "E", "D", "C", "B", "A", "S")
+    private val rankMinXp = arrayOf(0, 100, 300, 600, 1000, 1500, 2100)
+    private val rankTitles = arrayOf(
         "Rekrut Baru", "Petualang", "Pemburu Quest", "Veteran Guild",
         "Elite Guild", "Pahlawan Negeri", "Legenda Hidup"
     )
@@ -37,24 +37,21 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Gambar pilihan skin cukup dimuat sekali di sini
-        Picasso.get().load(Api.BASE_URL + "images/skin1.png").into(binding.imgSkin1)
-        Picasso.get().load(Api.BASE_URL + "images/skin2.png").into(binding.imgSkin2)
+        loadSkinImage(1, binding.imgSkin1)
+        loadSkinImage(2, binding.imgSkin2)
 
         binding.imgSkin1.setOnClickListener { changeSkin(1) }
         binding.imgSkin2.setOnClickListener { changeSkin(2) }
         binding.btnLogout.setOnClickListener { logout() }
     }
 
-    // Dipanggil tiap fragment tampil lagi, jadi XP/gold/penalty selalu terbaru
     override fun onResume() {
         super.onResume()
         loadProfile()
     }
 
-    // iduser dikirim LoginActivity lewat Intent dan disimpan di MainActivity
     private fun getIdUser(): Int {
-        return (requireActivity() as MainActivity).iduser
+        return requireActivity().intent.getIntExtra("iduser", 0)
     }
 
     private fun loadProfile() {
@@ -65,8 +62,7 @@ class ProfileFragment : Fragment() {
         val stringRequest = object : StringRequest(Request.Method.POST, url,
             Response.Listener {
                 Log.d("profile", it)
-                // Fragment bisa saja sudah ditutup sebelum respons datang
-                if (isAdded) {
+                if (activity != null) {
                     val obj = JSONObject(it)
                     if (obj.getString("result") == "SUCCESS") {
                         showProfile(obj.getJSONObject("data"))
@@ -97,53 +93,59 @@ class ProfileFragment : Fragment() {
 
         with(binding) {
             txtUsername.text = username
-            txtJob.text = getString(R.string.profile_job, job)
-            txtXp.text = getString(R.string.profile_xp, xp)
-            txtGold.text = getString(R.string.profile_gold, gold)
+            txtJob.text = "Kelas: $job"
+            txtXp.text = "$xp XP"
+            txtGold.text = "$gold Gold"
             txtRank.text = rank
         }
 
         showRankProgress(rank, xp)
-        showSkin(skin)
+        loadSkinImage(skin, binding.imgCharacter)
 
-        // getProfile.php hanya mengirim penalty > 0 pada panggilan yang menerapkannya.
-        // Refresh berikutnya mengirim 0, jadi pesan tidak disembunyikan lagi.
         if (penalty > 0) {
-            binding.txtPenalty.text = getString(R.string.profile_penalty, penalty)
+            binding.txtPenalty.text =
+                "Staff guild menurunkan XP-mu sebanyak $penalty karena tidak aktif"
             binding.txtPenalty.visibility = View.VISIBLE
         }
     }
 
     private fun showRankProgress(rank: String, xp: Int) {
-        val idx = rankLetters.indexOf(rank).coerceAtLeast(0)
+        var idx = rankLetters.indexOf(rank)
+        if (idx < 0) {
+            idx = 0
+        }
         binding.txtRankTitle.text = rankTitles[idx]
 
-        if (idx == rankLetters.lastIndex) {
-            // Rank S: bar penuh
+        if (idx == rankLetters.size - 1) {
             binding.progressRank.max = 100
             binding.progressRank.progress = 100
-            binding.txtProgressLabel.text = getString(R.string.profile_progress_label_max)
-            binding.txtProgressDetail.text = getString(R.string.profile_progress_detail_max, xp)
+            binding.txtProgressLabel.text = "Puncak Guild telah kamu capai"
+            binding.txtProgressDetail.text = "$xp XP · Namamu abadi di aula Guild"
         } else {
             val current = rankMinXp[idx]
             val next = rankMinXp[idx + 1]
-            // max harus di-set sebelum progress
             binding.progressRank.max = next - current
-            binding.progressRank.progress = (xp - current).coerceIn(0, next - current)
-            binding.txtProgressLabel.text =
-                getString(R.string.profile_progress_label, rankLetters[idx + 1])
-            binding.txtProgressDetail.text =
-                getString(R.string.profile_progress_detail, xp, next, (next - xp).coerceAtLeast(0))
+
+            var gained = xp - current
+            if (gained < 0) {
+                gained = 0
+            }
+            if (gained > next - current) {
+                gained = next - current
+            }
+            binding.progressRank.progress = gained
+
+            var remaining = next - xp
+            if (remaining < 0) {
+                remaining = 0
+            }
+            binding.txtProgressLabel.text = "Perjalanan menuju Rank ${rankLetters[idx + 1]}"
+            binding.txtProgressDetail.text = "$xp / $next XP · $remaining XP lagi"
         }
     }
 
-    private fun showSkin(skin: Int) {
-        Picasso.get().load(Api.BASE_URL + "images/skin" + skin + ".png")
-            .into(binding.imgCharacter)
-
-        // Beri garis tepi pada skin yang sedang dipakai
-        binding.cardSkin1.strokeWidth = if (skin == 1) 6 else 0
-        binding.cardSkin2.strokeWidth = if (skin == 2) 6 else 0
+    private fun loadSkinImage(skin: Int, target: ImageView) {
+        Picasso.get().load(Api.BASE_URL + "images/skin" + skin + ".png").into(target)
     }
 
     private fun changeSkin(skin: Int) {
@@ -154,8 +156,7 @@ class ProfileFragment : Fragment() {
         val stringRequest = object : StringRequest(Request.Method.POST, url,
             Response.Listener {
                 Log.d("updateprofile", it)
-                // Refresh profil supaya tampilan sama dengan data di server
-                if (isAdded) {
+                if (activity != null) {
                     loadProfile()
                 }
             },
@@ -174,8 +175,6 @@ class ProfileFragment : Fragment() {
     }
 
     private fun logout() {
-        // iduser hanya dibawa lewat Intent (belum ada SharedPreferences),
-        // jadi cukup menutup MainActivity dan kembali ke layar login.
         startActivity(Intent(requireActivity(), LoginActivity::class.java))
         requireActivity().finish()
     }
