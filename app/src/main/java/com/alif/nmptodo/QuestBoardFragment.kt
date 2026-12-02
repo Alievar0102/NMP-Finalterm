@@ -42,6 +42,7 @@ class QuestBoardFragment : Fragment() {
 
         binding.fabAddQuest.setOnClickListener {
             val intent = Intent(requireContext(), AddQuestActivity::class.java)
+            intent.putExtra("iduser",iduser)
             startActivity(intent)
         }
     }
