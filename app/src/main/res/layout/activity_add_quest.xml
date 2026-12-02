@@ -24,7 +24,7 @@
             android:id="@+id/txtNamaQuest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nama Quest" />
+            android:hint="Nama Quest" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
