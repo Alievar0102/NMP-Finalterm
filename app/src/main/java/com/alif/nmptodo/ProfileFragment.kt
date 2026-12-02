@@ -166,7 +166,6 @@ class ProfileFragment : Fragment() {
             override fun getParams(): MutableMap<String, String> {
                 val params = HashMap<String, String>()
                 params["iduser"] = iduser.toString()
-                // TODO: cocokkan nama parameter ini dengan updateProfile.php (punya A)
                 params["skin"] = skin.toString()
                 return params
             }
