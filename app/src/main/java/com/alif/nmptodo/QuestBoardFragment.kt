@@ -22,7 +22,7 @@ class QuestBoardFragment : Fragment() {
 
     private var _binding: FragmentQuestBoardBinding? = null
     private val binding get() = _binding!!
-
+    private var isCompleting = false
     private var quests: ArrayList<Quest> = ArrayList()
     private var iduser: Int = 0
 
@@ -71,7 +71,7 @@ class QuestBoardFragment : Fragment() {
                     if (obj.getString("result") == "SUCCESS") {
                         val data = obj.getJSONArray("data")
                         val sType = object : TypeToken<List<Quest>>() { }.type
-                        quests = Gson().fromJson(data.toString(), sType) as ArrayList<Quest>
+                        quests = Gson().fromJson(data.toString(), sType)
 
                         updateList()
                         binding.txtEmpty.visibility = if (quests.isEmpty()) View.VISIBLE else View.GONE
@@ -117,12 +117,15 @@ class QuestBoardFragment : Fragment() {
     }
 
     private fun completeQuest(quest: Quest) {
+        if (isCompleting) return
+        isCompleting = true
         val q = Volley.newRequestQueue(requireContext())
         val url = Api.BASE_URL + "completeQuest.php"
 
         val stringRequest = object : StringRequest(
             Request.Method.POST, url,
             Response.Listener<String> {
+                isCompleting = false
                 Log.d("completeQuest", it)
                 try {
                     val obj = JSONObject(it)
@@ -148,6 +151,7 @@ class QuestBoardFragment : Fragment() {
                 }
             },
             Response.ErrorListener {
+                isCompleting = false
                 Log.e("completeQuest", it.message.toString())
                 Snackbar.make(binding.root, "Tidak bisa terhubung ke server", Snackbar.LENGTH_LONG).show()
             }
