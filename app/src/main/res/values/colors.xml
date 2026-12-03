@@ -1,4 +1,5 @@
 <resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
     <color name="md_theme_primary">#6C0029</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
     <color name="md_theme_primaryContainer">#8B1E3F</color>
