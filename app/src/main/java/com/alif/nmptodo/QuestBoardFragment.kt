@@ -64,37 +64,43 @@ class QuestBoardFragment : Fragment() {
         val stringRequest = object : StringRequest(
             Request.Method.POST, url,
             Response.Listener<String> {
+                val currentBinding = _binding ?: return@Listener
                 Log.d("apiresult", it)
-                binding.progressQuests.visibility = View.GONE
+                currentBinding.progressQuests.visibility = View.GONE
 
                 try {
                     val obj = JSONObject(it)
                     if (obj.getString("result") == "SUCCESS") {
                         val data = obj.getJSONArray("data")
                         val sType = object : TypeToken<List<Quest>>() { }.type
-                        quests = Gson().fromJson(data.toString(), sType)
+                        val parsedQuests: List<Quest> = Gson().fromJson(data.toString(), sType)
+                        quests = ArrayList(parsedQuests)
 
                         updateList()
-                        binding.txtEmpty.visibility = if (quests.isEmpty()) View.VISIBLE else View.GONE
+                        currentBinding.txtEmpty.visibility =
+                            if (quests.isEmpty()) View.VISIBLE else View.GONE
                     } else {
                         quests.clear()
                         updateList()
-                        binding.txtEmpty.visibility = View.GONE
+                        currentBinding.txtEmpty.visibility = View.GONE
                         Snackbar.make(
-                            binding.root,
+                            currentBinding.root,
                             obj.optString("message", "Gagal mengambil Quest"),
                             Snackbar.LENGTH_LONG
                         ).show()
                     }
                 } catch (e: Exception) {
                     Log.e("QuestBoard", "Gagal membaca data Quest", e)
-                    Snackbar.make(binding.root, "Format data dari server tidak valid", Snackbar.LENGTH_LONG).show()
+                    _binding?.let {
+                        Snackbar.make(it.root, "Format data dari server tidak valid", Snackbar.LENGTH_LONG).show()
+                    }
                 }
             },
             Response.ErrorListener {
-                binding.progressQuests.visibility = View.GONE
+                val currentBinding = _binding ?: return@ErrorListener
+                currentBinding.progressQuests.visibility = View.GONE
                 Log.e("apiresult", it.message.toString())
-                Snackbar.make(binding.root, "Tidak bisa terhubung ke server", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(currentBinding.root, "Tidak bisa terhubung ke server", Snackbar.LENGTH_LONG).show()
             }
         ) {
             override fun getParams(): MutableMap<String, String> {
@@ -127,6 +133,7 @@ class QuestBoardFragment : Fragment() {
             Request.Method.POST, url,
             Response.Listener<String> {
                 isCompleting = false
+                val currentBinding = _binding ?: return@Listener
                 Log.d("completeQuest", it)
                 try {
                     val obj = JSONObject(it)
@@ -134,27 +141,28 @@ class QuestBoardFragment : Fragment() {
                         val xp = obj.getInt("xp_gained")
                         val gold = obj.getInt("gold_gained")
                         Snackbar.make(
-                            binding.root,
+                            currentBinding.root,
                             "+$xp XP, +$gold Gold",
                             Snackbar.LENGTH_LONG
                         ).show()
                         loadQuests()
                     } else {
                         Snackbar.make(
-                            binding.root,
+                            currentBinding.root,
                             obj.optString("message", "Quest gagal diselesaikan"),
                             Snackbar.LENGTH_LONG
                         ).show()
                     }
                 } catch (e: Exception) {
                     Log.e("QuestBoard", "Gagal membaca respons Complete", e)
-                    Snackbar.make(binding.root, "Respons server tidak valid", Snackbar.LENGTH_LONG).show()
+                    Snackbar.make(currentBinding.root, "Respons server tidak valid", Snackbar.LENGTH_LONG).show()
                 }
             },
             Response.ErrorListener {
                 isCompleting = false
+                val currentBinding = _binding ?: return@ErrorListener
                 Log.e("completeQuest", it.message.toString())
-                Snackbar.make(binding.root, "Tidak bisa terhubung ke server", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(currentBinding.root, "Tidak bisa terhubung ke server", Snackbar.LENGTH_LONG).show()
             }
         ) {
             override fun getParams(): MutableMap<String, String> {
