@@ -11,10 +11,10 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
-
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
             app:cardCornerRadius="16dp">
 
             <LinearLayout
@@ -72,12 +72,12 @@
                         tools:text="Veteran Guild" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
+        </androidx.cardview.widget.CardView>
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
             app:cardCornerRadius="16dp">
 
             <LinearLayout
@@ -93,15 +93,14 @@
                     android:layout_height="wrap_content"
                     tools:text="Perjalanan menuju Rank B" />
 
-                <com.google.android.material.progressindicator.LinearProgressIndicator
+                <ProgressBar
                     android:id="@+id/progressRank"
+                    style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:max="100"
-                    android:progress="40"
-                    app:trackCornerRadius="6dp"
-                    app:trackThickness="12dp" />
+                    android:progress="40" />
 
                 <TextView
                     android:id="@+id/txtProgressDetail"
@@ -111,19 +110,19 @@
                     android:layout_marginTop="6dp"
                     tools:text="720 / 1000 XP · 280 XP lagi" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
+        </androidx.cardview.widget.CardView>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
-            <com.google.android.material.card.MaterialCardView
+            <androidx.cardview.widget.CardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="16dp">
 
                 <TextView
@@ -134,13 +133,14 @@
                     android:gravity="center"
                     android:padding="16dp"
                     tools:text="720 XP" />
-            </com.google.android.material.card.MaterialCardView>
+            </androidx.cardview.widget.CardView>
 
-            <com.google.android.material.card.MaterialCardView
+            <androidx.cardview.widget.CardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:cardCornerRadius="16dp">
 
                 <TextView
@@ -152,9 +152,8 @@
                     android:padding="16dp"
                     android:textColor="?attr/colorSecondary"
                     tools:text="350 Gold" />
-            </com.google.android.material.card.MaterialCardView>
+            </androidx.cardview.widget.CardView>
         </LinearLayout>
-
         <TextView
             android:id="@+id/txtPenalty"
             style="@style/TextAppearance.Material3.BodyMedium"
@@ -167,7 +166,6 @@
             android:visibility="gone"
             tools:text="Staff guild menurunkan XP-mu sebanyak 20 karena tidak aktif"
             tools:visibility="visible" />
-
         <TextView
             style="@style/TextAppearance.Material3.TitleMedium"
             android:layout_width="wrap_content"
@@ -181,14 +179,13 @@
             android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
-            <com.google.android.material.card.MaterialCardView
+            <androidx.cardview.widget.CardView
                 android:id="@+id/cardSkin1"
                 android:layout_width="96dp"
                 android:layout_height="96dp"
                 android:layout_marginEnd="12dp"
-                app:cardCornerRadius="16dp"
-                app:strokeColor="?attr/colorPrimary"
-                app:strokeWidth="0dp">
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp">
 
                 <ImageView
                     android:id="@+id/imgSkin1"
@@ -197,15 +194,14 @@
                     android:layout_height="match_parent"
                     android:contentDescription="@string/profile_skin1_desc"
                     android:padding="8dp" />
-            </com.google.android.material.card.MaterialCardView>
+            </androidx.cardview.widget.CardView>
 
-            <com.google.android.material.card.MaterialCardView
+            <androidx.cardview.widget.CardView
                 android:id="@+id/cardSkin2"
                 android:layout_width="96dp"
                 android:layout_height="96dp"
-                app:cardCornerRadius="16dp"
-                app:strokeColor="?attr/colorPrimary"
-                app:strokeWidth="0dp">
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp">
 
                 <ImageView
                     android:id="@+id/imgSkin2"
@@ -214,7 +210,7 @@
                     android:layout_height="match_parent"
                     android:contentDescription="@string/profile_skin2_desc"
                     android:padding="8dp" />
-            </com.google.android.material.card.MaterialCardView>
+            </androidx.cardview.widget.CardView>
         </LinearLayout>
 
         <Button
