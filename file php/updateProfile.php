@@ -8,7 +8,6 @@ if (!isset($_POST['iduser']) || (!isset($_POST['skin']) && !isset($_POST['job'])
 
 $iduser = (int) $_POST['iduser'];
 
-// 1. Ganti skin (hanya 1 atau 2)
 if (isset($_POST['skin'])) {
     $skin = (int) $_POST['skin'];
     if ($skin < 1 || $skin > 2) {
@@ -20,10 +19,9 @@ if (isset($_POST['skin'])) {
     $stmt->execute();
 }
 
-// 2. Ganti job (hanya dari daftar yang diizinkan)
 if (isset($_POST['job'])) {
     $job  = $_POST['job'];
-    $jobs = array("Novice", "Warrior", "Mage", "Archer", "Rogue");
+    $jobs = array("Newcomer", "Warrior", "Mage", "Archer", "Rogue");
     if (!in_array($job, $jobs)) {
         echo json_encode(array("result" => "ERROR", "message" => "Job tidak tersedia"));
         die();

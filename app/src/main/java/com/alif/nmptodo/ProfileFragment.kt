@@ -15,6 +15,8 @@ import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
 import com.squareup.picasso.Picasso
 import org.json.JSONObject
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 
 class ProfileFragment : Fragment() {
     private lateinit var binding: FragmentProfileBinding
@@ -25,6 +27,9 @@ class ProfileFragment : Fragment() {
         "Rekrut Baru", "Petualang", "Pemburu Quest", "Veteran Guild",
         "Elite Guild", "Pahlawan Negeri", "Legenda Hidup"
     )
+
+    private val jobs = arrayOf("Newcomer", "Warrior", "Mage", "Archer", "Rogue")
+    private var currentJob = ""
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -43,6 +48,17 @@ class ProfileFragment : Fragment() {
         binding.imgSkin1.setOnClickListener { changeSkin(1) }
         binding.imgSkin2.setOnClickListener { changeSkin(2) }
         binding.btnLogout.setOnClickListener { logout() }
+        binding.spinnerJob.adapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_spinner_dropdown_item, jobs
+        )
+        binding.spinnerJob.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (currentJob != "" && jobs[position] != currentJob) {
+                    changeJob(jobs[position])
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
     }
 
     override fun onResume() {
@@ -97,6 +113,8 @@ class ProfileFragment : Fragment() {
             txtXp.text = "$xp XP"
             txtGold.text = "$gold Gold"
             txtRank.text = rank
+            currentJob = job
+            binding.spinnerJob.setSelection(jobs.indexOf(job).coerceAtLeast(0))
         }
 
         showRankProgress(rank, xp)
@@ -168,6 +186,32 @@ class ProfileFragment : Fragment() {
                 val params = HashMap<String, String>()
                 params["iduser"] = iduser.toString()
                 params["skin"] = skin.toString()
+                return params
+            }
+        }
+        q.add(stringRequest)
+    }
+
+    private fun changeJob(job: String) {
+        val q = Volley.newRequestQueue(requireContext())
+        val url = Api.BASE_URL + "updateProfile.php"
+        val iduser = getIdUser()
+
+        val stringRequest = object : StringRequest(Request.Method.POST, url,
+            Response.Listener {
+                Log.d("updateprofile", it)
+                if (isAdded) {
+                    loadProfile()
+                }
+            },
+            Response.ErrorListener {
+                Log.e("updateprofile", it.message.toString())
+            }
+        ) {
+            override fun getParams(): MutableMap<String, String> {
+                val params = HashMap<String, String>()
+                params["iduser"] = iduser.toString()
+                params["job"] = job
                 return params
             }
         }

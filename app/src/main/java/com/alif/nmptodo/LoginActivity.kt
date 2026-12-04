@@ -25,7 +25,6 @@ class LoginActivity : AppCompatActivity() {
             val username = binding.txtUsername.text.toString().trim()
             val password = binding.txtPassword.text.toString()
 
-            // 1. Validasi di sisi app, sebelum mengirim ke server
             binding.layoutUsername.error = if (username.isEmpty()) "Username wajib diisi" else null
             binding.layoutPassword.error = if (password.isEmpty()) "Password wajib diisi" else null
             if (username.isEmpty() || password.isEmpty()) return@setOnClickListener
@@ -46,14 +45,12 @@ class LoginActivity : AppCompatActivity() {
                 Log.d("login", it)
                 val obj = JSONObject(it)
                 if (obj.getString("result") == "SUCCESS") {
-                    // 2. Ubah "data" jadi objek User
                     val user = Gson().fromJson(obj.getJSONObject("data").toString(), User::class.java)
 
-                    // 3. Buka MainActivity sambil membawa iduser
                     val intent = Intent(this, MainActivity::class.java)
                     intent.putExtra("iduser", user.id)
                     startActivity(intent)
-                    finish()   // supaya tombol Back tidak kembali ke layar login
+                    finish()
                 } else {
                     Snackbar.make(binding.root, obj.getString("message"), Snackbar.LENGTH_SHORT).show()
                 }

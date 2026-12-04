@@ -33,7 +33,7 @@ class RegisterActivity : AppCompatActivity() {
             register(username, password)
         }
 
-        binding.btnToLogin.setOnClickListener { finish() }   // kembali ke Login
+        binding.btnToLogin.setOnClickListener { finish() }
     }
 
     private fun register(username: String, password: String) {
@@ -45,7 +45,7 @@ class RegisterActivity : AppCompatActivity() {
                 val obj = JSONObject(it)
                 if (obj.getString("result") == "SUCCESS") {
                     Toast.makeText(this, "Pendaftaran berhasil, silakan login", Toast.LENGTH_SHORT).show()
-                    finish()   // kembali ke LoginActivity
+                    finish()
                 } else {
                     Snackbar.make(binding.root, obj.getString("message"), Snackbar.LENGTH_SHORT).show()
                 }

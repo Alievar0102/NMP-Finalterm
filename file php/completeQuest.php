@@ -34,7 +34,6 @@ if (isset($_POST['idquest'], $_POST['iduser'])) {
     }
     $stmt->execute();
 
-    // 4. Update user: tambah xp dan gold, catat last_active
     $stmt = $c->prepare("UPDATE users SET xp = xp + ?, gold = gold+?, last_active = CURDATE() WHERE id = ?");
     $stmt->bind_param("iii", $xp, $gold, $iduser);
     $stmt->execute();

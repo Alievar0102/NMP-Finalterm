@@ -212,7 +212,18 @@
                     android:padding="8dp" />
             </androidx.cardview.widget.CardView>
         </LinearLayout>
+        <TextView
+            style="@style/TextAppearance.Material3.TitleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Pilih Kelas Adventurer" />
 
+        <Spinner
+            android:id="@+id/spinnerJob"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp" />
         <Button
             android:id="@+id/btnLogout"
             style="@style/Widget.Material3.Button.OutlinedButton"

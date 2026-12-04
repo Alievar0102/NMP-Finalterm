@@ -86,5 +86,13 @@
             android:text="Complete"
             android:textAllCaps="false"
             app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnShare"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bagikan Quest"
+            android:textAllCaps="false" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

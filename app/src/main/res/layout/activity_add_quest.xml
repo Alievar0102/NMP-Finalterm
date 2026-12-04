@@ -86,8 +86,8 @@
         android:layout_height="wrap_content"
         android:text="Pilih Tanggal" />
 
-    <Switch
-        android:id="@+id/switchBerulang"
+    <CheckBox
+        android:id="@+id/checkBerulang"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="12dp"

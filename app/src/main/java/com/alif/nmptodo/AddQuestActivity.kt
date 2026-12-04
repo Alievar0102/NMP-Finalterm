@@ -27,24 +27,19 @@ class AddQuestActivity : AppCompatActivity() {
         binding = ActivityAddQuestBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Pilihan diff awal
         binding.radioGrupDiff.check(R.id.radioEasy)
 
-        // Pengaturan Seekbar
         binding.seekRepeat.max = 6
         binding.seekRepeat.progress = 0
 
-        // Sembunyikan Pengulangan
         binding.txtRepeat.visibility = View.GONE
         binding.seekRepeat.visibility = View.GONE
 
-        // Btn pilih tgl
         binding.btnDeadline.setOnClickListener {
             showDatePicker()
         }
 
-        // Quest Berulang
-        binding.switchBerulang.setOnCheckedChangeListener { _, isChecked ->
+        binding.checkBerulang.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 binding.txtRepeat.visibility = View.VISIBLE
                 binding.seekRepeat.visibility = View.VISIBLE
@@ -54,7 +49,6 @@ class AddQuestActivity : AppCompatActivity() {
             }
         }
 
-        // Pengaturan Perulangan Hari
         binding.seekRepeat.setOnSeekBarChangeListener(
             object : android.widget.SeekBar.OnSeekBarChangeListener {
 
@@ -89,7 +83,6 @@ class AddQuestActivity : AppCompatActivity() {
         }
     }
 
-    // Menampilkan DatePicker
     private fun showDatePicker() {
         val calendar = Calendar.getInstance()
         val datePicker = DatePickerDialog(
@@ -116,12 +109,10 @@ class AddQuestActivity : AppCompatActivity() {
         datePicker.show()
     }
 
-    // Mengirim data quest
     private fun submitQuest() {
         val name = binding.txtNamaQuest.text.toString().trim()
         val detail = binding.txtDetailQuest.text.toString().trim()
 
-        // Validasi nama quest
         if (name.isEmpty()) {
             binding.layoutNamaQuest.error =
                 "Nama quest harus diisi"
@@ -130,7 +121,6 @@ class AddQuestActivity : AppCompatActivity() {
             binding.layoutNamaQuest.error = null
         }
 
-        // Validasi deadline
         if (selectedDeadline.isEmpty()) {
             Snackbar.make(
                 binding.root,
@@ -140,7 +130,6 @@ class AddQuestActivity : AppCompatActivity() {
             return
         }
 
-        // Mengambil difficulty
         val difficulty = when (
             binding.radioGrupDiff.checkedRadioButtonId
         ) {
@@ -149,8 +138,7 @@ class AddQuestActivity : AppCompatActivity() {
             else -> "easy"
         }
 
-        // Mengambil pengaturan pengulangan
-        val recurring = if (binding.switchBerulang.isChecked) 1 else 0
+        val recurring = if (binding.checkBerulang.isChecked) 1 else 0
 
         val repeater = if (recurring == 1) {
             binding.seekRepeat.progress + 1
@@ -158,7 +146,6 @@ class AddQuestActivity : AppCompatActivity() {
             0
         }
 
-        // Mengambil ID user dari Intent
         val iduser = intent.getIntExtra("iduser", 0)
 
         if (iduser <= 0) {
@@ -170,7 +157,6 @@ class AddQuestActivity : AppCompatActivity() {
             return
         }
 
-        // Mengirim data ke server
         addQuest(
             iduser,
             name,

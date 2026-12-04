@@ -13,7 +13,7 @@ if (isset($_POST['iduser'], $_POST['name'], $_POST['difficulty'], $_POST['deadli
     $repeater = null;
     if ($recurring == 1) {
         $repeater = isset($_POST['repeater']) ? (int) $_POST['repeater'] : 0;
-        if ($repeater<1 || $repeater>7) {   // cek: kurang dari 1 ATAU lebih dari 7
+        if ($repeater<1 || $repeater>7) {
             echo json_encode(array("result" => "ERROR", "message" => "Interval must be 1-7 days"));
             die();
         }

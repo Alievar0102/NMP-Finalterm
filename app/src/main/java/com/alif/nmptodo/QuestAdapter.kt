@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.alif.nmptodo.databinding.CardQuestBinding
+import android.content.Intent
 
 class QuestAdapter(
     private val quests: ArrayList<Quest>,
@@ -78,6 +79,16 @@ class QuestAdapter(
 
             btnComplete.setOnClickListener {
                 onCompleteClick(quest)
+            }
+
+            btnShare.setOnClickListener {
+                val intent = Intent(Intent.ACTION_SEND)
+                intent.type = "text/plain"
+                intent.putExtra(
+                    Intent.EXTRA_TEXT,
+                    "Aku sedang menjalankan quest \"${quest.name}\" (${quest.difficulty}) di Guild Quest!"
+                )
+                root.context.startActivity(Intent.createChooser(intent, "Bagikan quest lewat"))
             }
         }
     }
